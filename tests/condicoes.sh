@@ -81,8 +81,10 @@ exigido "etiqueta pendurada a partir de ${P_PERS} ${U_PERS}" "${N}${P_PERS} ${U_
 exigido "logo do DTF em até ${CORES_DTF} cores" "até ${CORES_DTF} cores" index.html white-label.html llms.txt
 exigido "Desenvolvimento em até ${CORES_PLD} cores" "até ${CORES_PLD} cores" index.html desenvolvimento.html llms.txt
 
-so_valores "prazo em dias corridos" 'dias corridos' "$P_WL" "$VALIDADE_ORCAMENTO"
-so_valores "prazo em dias úteis" 'dias úteis' "$P_PLC" "$P_DTF" "$P_PERS"
+# O prazo do White Label entra na lista da unidade que o JSON diz (úteis desde 24/11/2026).
+WL_CORRIDOS=(); WL_UTEIS=("$P_WL"); [[ "$U_WL" == "dias corridos" ]] && { WL_CORRIDOS=("$P_WL"); WL_UTEIS=(); }
+so_valores "prazo em dias corridos" 'dias corridos' "${WL_CORRIDOS[@]}" "$VALIDADE_ORCAMENTO"
+so_valores "prazo em dias úteis" 'dias úteis' "${WL_UTEIS[@]}" "$P_PLC" "$P_DTF" "$P_PERS"
 so_valores "parcelas no cartão" 'x sem juros' "$PARCELAS"
 so_valores "número de cores" 'cores' "$CORES_DTF" "$CORES_PLD"
 [[ $falhas -eq 0 ]] && echo "condições: ok"
