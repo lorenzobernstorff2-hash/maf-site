@@ -17,14 +17,14 @@
     "VETORIZACAO_LOGO_CENTAVOS": 3000,
     "DESCONTO_PIX_BPS": 300,
     "PRAZO_DIAS": {
-      "white_label": 5,
+      "white_label": 3,
       "private_catalogo": 60,
       "private_desenvolvimento": 90,
       "personalizacao": 5,
       "personalizacao_dtf": 15
     },
     "UNIDADE_PRAZO": {
-      "white_label": "dias",
+      "white_label": "dias úteis",
       "private_catalogo": "dias úteis",
       "private_desenvolvimento": "dias úteis",
       "personalizacao": "dias úteis",
@@ -54,7 +54,7 @@
       "src/tenants/maf/prompt.md",
       "src/tenants/maf/resposta-abertura.ts"
     ],
-    "conferido_em": "2026-11-22",
-    "sha256": "b56e23352d567d74653d1180e99e2403f3d1183a43c3dfbcc0a36b2d735392da"
+    "conferido_em": "2026-11-29",
+    "sha256": "2813b0849a6e5bc6edd4b1c20a764974b50af3c79a514fc86cd6cd159144d872"
   }
 }
