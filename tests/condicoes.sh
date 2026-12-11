@@ -44,8 +44,8 @@ IMPRESSAO=$(reais "$(g IMPRESSAO_DTF_CENTAVOS)"); VETOR=$(reais "$(g VETORIZACAO
 P_WL=$(g PRAZO_DIAS.white_label); P_PLC=$(g PRAZO_DIAS.private_catalogo); P_DTF=$(g PRAZO_DIAS.personalizacao_dtf)
 P_PERS=$(g PRAZO_DIAS.personalizacao)
 U_WL=$(unidade white_label); U_PLC=$(unidade private_catalogo); U_DTF=$(unidade personalizacao_dtf); U_PERS=$(unidade personalizacao)
-CORES_DTF=$(g MAX_CORES_LOGO_DTF); CORES_PLD=$(g MAXIMO_CORES_DESENVOLVIMENTO)
-VALIDADE_ORCAMENTO=30   # "orçamento vale 30 dias corridos": regra do prompt da Gaby, sem constante
+CORES_DTF=$(g CORES_POR_IMPRESSAO_DTF); CORES_PLD=$(g MAXIMO_CORES_DESENVOLVIMENTO)
+VALIDADE_ORCAMENTO=7   # "orçamento vale 7 dias corridos": regra do prompt da Gaby, sem constante
 INICIAL=$(jq -er .erp.private_catalogo_investimento_inicial_reais "$J")
 DESENV=$(jq -er '.erp.desenvolvimento_investimento_minimo_reais | if . % 1000 == 0 then . / 1000 else error("o site escreve esse valor em mil cheio") end' "$J") || exit 2
 MODALIDADES=(index.html white-label.html private-label.html desenvolvimento.html)
@@ -69,7 +69,7 @@ exigido "Private Catálogo com ${PLC} por modelo e cor" "${N}${PLC} (peças|unid
 exigido "Desenvolvimento com ${PLD} por modelo" "${N}${PLD} (peças|unidades|un)" index.html desenvolvimento.html llms.txt como-criar-marca-de-roupa-fitness.html private-label-beachwear.html
 exigido "Desenvolvimento com mínimo de ${PLD_COR} por cor" "${N}${PLD_COR} (peças )?por cor" index.html desenvolvimento.html llms.txt
 exigido "DTF a ${DTF} por aplicação" "${DTF}[^<]{0,12}aplicação" index.html white-label.html private-label.html llms.txt
-exigido "impressão do DTF a ${IMPRESSAO} por cor" "${IMPRESSAO}[^<]*por cor" index.html white-label.html private-label.html llms.txt
+exigido "impressão do DTF a ${IMPRESSAO} até ${CORES_DTF} cores" "${IMPRESSAO}[^<]*até ${CORES_DTF} cores" index.html white-label.html private-label.html llms.txt
 exigido "vetorização a ${VETOR}" "${VETOR}" index.html white-label.html llms.txt
 exigido "etiqueta pendurada a ${ETIQUETA}" "${ETIQUETA}" index.html white-label.html llms.txt
 exigido "White Label a partir de ${P_WL} ${U_WL}" "${N}${P_WL} ${U_WL}" index.html white-label.html llms.txt
