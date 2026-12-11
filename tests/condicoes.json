@@ -13,7 +13,8 @@
     "DTF_CENTAVOS_POR_APLICACAO": 200,
     "ETIQUETA_CENTAVOS_POR_APLICACAO": 100,
     "IMPRESSAO_DTF_CENTAVOS": 10000,
-    "MAX_CORES_LOGO_DTF": 2,
+    "MAX_CORES_LOGO_DTF": 4,
+    "CORES_POR_IMPRESSAO_DTF": 2,
     "VETORIZACAO_LOGO_CENTAVOS": 3000,
     "DESCONTO_PIX_BPS": 300,
     "PRAZO_DIAS": {
@@ -54,7 +55,7 @@
       "src/tenants/maf/prompt.md",
       "src/tenants/maf/resposta-abertura.ts"
     ],
-    "conferido_em": "2026-11-29",
-    "sha256": "2813b0849a6e5bc6edd4b1c20a764974b50af3c79a514fc86cd6cd159144d872"
+    "conferido_em": "2026-12-11",
+    "sha256": "7325fd456b0ffe5a8e08563f1147c3820809bfc0ccfde4bfb9638f871b1eba73"
   }
 }
