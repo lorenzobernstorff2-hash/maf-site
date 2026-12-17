@@ -39,7 +39,7 @@ PARCELAS=$(g MAX_PARCELAS_CARTAO); PARCELA_MIN=$(( $(g PARCELA_MINIMA_CENTAVOS) 
 WL=$(g MINIMO_WHITE_LABEL_TOTAL); ATACADO=$(g MINIMO_TABELA_ATACADO)
 PLC=$(g MINIMO_PRIVATE_CATALOGO_POR_MODELO_COR); PLD=$(g MINIMO_DESENVOLVIMENTO_POR_MODELO)
 PLD_COR=$(g MINIMO_DESENVOLVIMENTO_POR_COR)
-DTF=$(reais "$(g DTF_CENTAVOS_POR_APLICACAO)"); ETIQUETA=$(reais "$(g ETIQUETA_CENTAVOS_POR_APLICACAO)")
+DTF=$(reais "$(g DTF_CENTAVOS_POR_APLICACAO)")
 IMPRESSAO=$(reais "$(g IMPRESSAO_DTF_CENTAVOS)"); VETOR=$(reais "$(g VETORIZACAO_LOGO_CENTAVOS)")
 P_WL=$(g PRAZO_DIAS.white_label); P_PLC=$(g PRAZO_DIAS.private_catalogo); P_DTF=$(g PRAZO_DIAS.personalizacao_dtf)
 P_PERS=$(g PRAZO_DIAS.personalizacao)
@@ -59,6 +59,11 @@ proibido "percentual da composição do tecido (os catálogos somam 101%)" '85% 
 proibido "desconto de volume em percentual (preço vem da tabela)" '7,5%|15%'
 proibido "cliente envia o DTF impresso (a MAF imprime a partir da logo)" 'arte impressa|impressa em DTF'
 proibido "DTF sem custo no Private Label (só a etiqueta é isenta)" 'DTF (e|\+) etiqueta[^.<]*sem custo'
+if [[ $(jq -r .regras.etiqueta_pendurada_no_white_label "$J") == false ]]; then
+  proibido "etiqueta pendurada com preço (o White Label não tem desde 08/12/2026; no Private é sem custo)" 'pendurada[^.<·;]{0,40}R\$|R\$ ?1(,00)? ?(/|por) ?etiqueta'
+  proibido "etiqueta pendurada no White Label (não tem desde 08/12/2026)" 'pendurada[^.<]{0,60}White Label|White Label[^.<]{0,60}pendurada'
+  achou=$(grep -n -i pendurada white-label.html) && { echo "VENCIDO — etiqueta pendurada na página do White Label:"; echo "$achou" | cut -c1-160; falhas=1; }
+fi
 
 exigido "cartão em até ${PARCELAS}x" "até (<strong>)?${PARCELAS}x sem juros" "${MODALIDADES[@]}" llms.txt como-criar-marca-de-roupa-fitness.html white-label-ou-private-label.html fornecedor-moda-fitness-marca-propria.html private-label-beachwear.html
 exigido "parcela mínima de R\$ ${PARCELA_MIN}" "parcela mínima de R\\\$ ${PARCELA_MIN}(\\.?[^0-9.]|\\.?$)" "${MODALIDADES[@]}" llms.txt
@@ -71,13 +76,12 @@ exigido "Desenvolvimento com mínimo de ${PLD_COR} por cor" "${N}${PLD_COR} (pe�
 exigido "DTF a ${DTF} por aplicação" "${DTF}[^<]{0,12}aplicação" index.html white-label.html private-label.html llms.txt
 exigido "impressão do DTF a ${IMPRESSAO} até ${CORES_DTF} cores" "${IMPRESSAO}[^<]*até ${CORES_DTF} cores" index.html white-label.html private-label.html llms.txt
 exigido "vetorização a ${VETOR}" "${VETOR}" index.html white-label.html llms.txt
-exigido "etiqueta pendurada a ${ETIQUETA}" "${ETIQUETA}" index.html white-label.html llms.txt
 exigido "White Label a partir de ${P_WL} ${U_WL}" "${N}${P_WL} ${U_WL}" index.html white-label.html llms.txt
 exigido "Private Catálogo a partir de ${P_PLC} ${U_PLC}" "${N}${P_PLC} ${U_PLC}" index.html private-label.html llms.txt como-criar-marca-de-roupa-fitness.html
 exigido "DTF a partir de ${P_DTF} ${U_DTF}" "${N}${P_DTF} ${U_DTF}" white-label.html llms.txt
 exigido "Private Catálogo a partir de ≈ R\$ ${INICIAL}" "R\\\$ ${INICIAL}(\\.?[^0-9.]|\\.?$)" index.html private-label.html llms.txt
 exigido "Desenvolvimento a partir de R\$ ${DESENV} mil" "R\\\$ ${DESENV} mil" index.html desenvolvimento.html llms.txt
-exigido "etiqueta pendurada a partir de ${P_PERS} ${U_PERS}" "${N}${P_PERS} ${U_PERS}" white-label.html llms.txt
+exigido "etiqueta pendurada a partir de ${P_PERS} ${U_PERS}" "${N}${P_PERS} ${U_PERS}" llms.txt
 exigido "logo do DTF em até ${CORES_DTF} cores" "até ${CORES_DTF} cores" index.html white-label.html llms.txt
 exigido "Desenvolvimento em até ${CORES_PLD} cores" "até ${CORES_PLD} cores" index.html desenvolvimento.html llms.txt
 

@@ -86,6 +86,27 @@ class Comparar(unittest.TestCase):
             self.assertIn("formato", falhas[0])
 
 
+TRAVA = "  if (modalidade === 'white_label' && etiquetasAplicadas > 0) {\n"
+
+
+class Regras(unittest.TestCase):
+    def test_gaby_recusa_e_site_nao_oferece_nao_acusa(self):
+        self.assertEqual(paridade.comparar_regras(TRAVA, {"regras": {"etiqueta_pendurada_no_white_label": False}}), [])
+
+    def test_gaby_recusa_e_site_oferece_acusa(self):
+        falhas = paridade.comparar_regras(TRAVA, {"regras": {"etiqueta_pendurada_no_white_label": True}})
+        self.assertEqual(len(falhas), 1)
+        self.assertIn("recusa", falhas[0])
+
+    def test_trava_sumiu_da_gaby_acusa(self):
+        falhas = paridade.comparar_regras("// nada\n", {"regras": {"etiqueta_pendurada_no_white_label": False}})
+        self.assertEqual(len(falhas), 1)
+        self.assertIn("sumiu", falhas[0])
+
+    def test_regra_fora_do_condicoes_acusa(self):
+        self.assertEqual(len(paridade.comparar_regras(TRAVA, {})), 1)
+
+
 class Avisos(unittest.TestCase):
     def test_preco_do_erp_velho_avisa(self):
         avisos = paridade.avisos_de_idade({"erp": {"conferido_em": "2026-01-01"}}, hoje="2026-03-01")

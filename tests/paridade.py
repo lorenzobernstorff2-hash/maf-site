@@ -29,6 +29,7 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CONDICOES = os.path.join(AQUI, "condicoes.json")
 PRICING = "src/tenants/maf/pricing.ts"
+ORCAMENTO = "src/tenants/maf/tools/orcamento.ts"
 REPO_GABY = "maf-private-label"
 VALIDADE_ERP_DIAS = 45
 
@@ -36,6 +37,9 @@ NUMERO = re.compile(r"^export const ([A-Z][A-Z0-9_]*)(?:\s*:[^=]+)?\s*=\s*([0-9]
 EXPORTADA = re.compile(r"^\s*export\s+const\s+([A-Z][A-Z0-9_]*)\b", re.M)
 BLOCO = r"^(?:export )?const %s\b[^=]*=\s*\{(.*?)^\};"
 ITEM = re.compile(r"^\s*([a-z_]+):\s*(?:([0-9][0-9_]*)|'([^']*)'),", re.M)
+# Regra que não é número: a trava da Gaby que recusa etiqueta pendurada no White Label
+# (Mariana, 08/12/2026). Achou a trava = o White Label não tem pendurada.
+TRAVA_ETIQUETA_WL = re.compile(r"modalidade\s*===\s*'white_label'\s*&&\s*etiquetasAplicadas\s*>\s*0")
 
 
 def ler_pricing(texto):
@@ -84,6 +88,21 @@ def comparar(texto_pricing, condicoes):
         elif gaby[nome] != site[nome]:
             falhas.append(f"{nome}: a Gaby pratica {gaby[nome]!r}, o site diz {site[nome]!r}")
     return falhas
+
+
+def comparar_regras(texto_orcamento, condicoes):
+    """Regras de sim/não da Gaby contra a seção 'regras' do condicoes.json."""
+    no_site = condicoes.get("regras", {}).get("etiqueta_pendurada_no_white_label")
+    tem_trava = bool(TRAVA_ETIQUETA_WL.search(texto_orcamento))
+    if no_site is None:
+        return ["etiqueta_pendurada_no_white_label não está em 'regras' do condicoes.json"]
+    if no_site and tem_trava:
+        return ["etiqueta_pendurada_no_white_label: a Gaby recusa etiqueta pendurada no White Label, "
+                "o condicoes.json diz que tem"]
+    if not no_site and not tem_trava:
+        return [f"etiqueta_pendurada_no_white_label: a trava que recusa etiqueta no White Label sumiu de "
+                f"{ORCAMENTO} (a Gaby voltou a aceitar, ou o código mudou de forma: conferir à mão)"]
+    return []
 
 
 def avisos_de_idade(condicoes, hoje=None):
@@ -138,6 +157,7 @@ def main(argv):
         repo = achar_gaby()
         ref = main_remota(repo)
         pricing = _git(repo, "show", f"{ref}:{PRICING}")
+        orcamento = _git(repo, "show", f"{ref}:{ORCAMENTO}")
         prosa = hash_prosa(repo, ref, condicoes["prosa"]["arquivos"])
     except (RuntimeError, subprocess.TimeoutExpired, OSError) as erro:
         print(f"PARIDADE NÃO CONFERIDA — {erro}")
@@ -151,7 +171,7 @@ def main(argv):
             f.write("\n")
         print("prosa: hash regravado")
 
-    falhas = comparar(pricing, condicoes)
+    falhas = comparar(pricing, condicoes) + comparar_regras(orcamento, condicoes)
     avisos = avisos_de_idade(condicoes)
     if prosa != condicoes["prosa"]["sha256"]:
         avisos.append("o texto da Gaby (base, prompt ou abertura) mudou desde "
