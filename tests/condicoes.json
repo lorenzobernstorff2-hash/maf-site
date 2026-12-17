@@ -34,7 +34,12 @@
   },
   "nao_aparece_no_site": {
     "DESCONTO_PIX_BPS": "o desconto do PIX só se fala quando o cliente pergunta (roteiro 28/10/2026)",
-    "PRAZO_DIAS.private_desenvolvimento": "o site não destaca prazo do Desenvolvimento (ata 19/08/2026)"
+    "PRAZO_DIAS.private_desenvolvimento": "o site não destaca prazo do Desenvolvimento (ata 19/08/2026)",
+    "ETIQUETA_CENTAVOS_POR_APLICACAO": "era o preço da pendurada no White Label, que não tem mais (Mariana, 08/12/2026); no Private ela é sem custo"
+  },
+  "regras": {
+    "_origem": "regra de sim/não da Gaby, lida pelo tests/paridade.py na trava de src/tenants/maf/tools/orcamento.ts",
+    "etiqueta_pendurada_no_white_label": false
   },
   "ignoradas": {
     "PISO_ATACADO_BPS": "trava interna de sanidade do preço de atacado",
